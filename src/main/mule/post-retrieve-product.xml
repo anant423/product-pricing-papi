@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<flow name="product-pricing-papi-retrieve-flow" doc:id="586c9720-ba82-44f5-9132-1c9b2c7bf1bd" >
+		<logger level="INFO" doc:name="Transaction Start" doc:id="f904bcee-cc61-487a-8a38-92fa3e7244fe" message="Request received for retrieving product"/>
+		<set-variable value="#[attributes.queryParams.currencyCode]" doc:name="Set Variable for Query Parameter" doc:id="6443b6c2-19d2-43ce-bd14-8237be5e5ba5" variableName="currencyCode" />
+		<flow-ref doc:name="invoke-currency-coversion-api-sub-flow" doc:id="30b60cf9-ccda-4879-bf83-1ed706fdbe0a" name="invoke-currency-coversion-api-sub-flow"/>
+		<ee:transform doc:name="Intialize Variable" doc:id="ac1813a4-7a90-489b-b357-99527a056359">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="currencyRates" ><![CDATA[%dw 2.0
+output application/json
+---
+payload.rates]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Log Variables" doc:id="f2dad003-bbe5-4d80-ae1f-7f1ea64a0dc7" message="Currency Code=#[vars.currencyCode] and Currency rates received=#[vars.currencyRates]" />
+		<salesforce:query doc:name="Salesforce Query" doc:id="93a94769-a927-43db-afa2-8569fc052201" config-ref="Salesforce_Config">
+			<error-mapping sourceType="SALESFORCE:CONNECTIVITY" targetType="EXT:CANT_RETRIEVE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:UNAVAILABLE" targetType="EXT:CANT_RETRIEVE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:TIMEOUT" targetType="EXT:CANT_RETRIEVE_PRODUCT" />
+			<salesforce:salesforce-query><![CDATA[Select ExternalId, Name, ProductCode, Description, Currency_Code__c, Product_Price__c from Product2]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<ee:transform doc:name="Response Payload" doc:id="7bf7d9ee-f42a-45a8-acac-0ec28ca4ef55">
+			<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Log Inventory Payload" doc:id="5901c8fc-8712-44f0-ae6b-fec7b7e1c1a6" message="Retrieved Inventory=#[payload]" />
+		<ee:transform doc:name="Response Payload" doc:id="9f6a31b5-9c9b-4b5e-841c-2ca3f0a340b6">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var targetCurrency = vars.currencyCode
+var conversionRates = vars.currencyRates
+---
+payload map (item) -> 
+        item ++ {
+            Converted_Price__c: (
+                (
+                    (item.Product_Price__c as Number) / 
+                    (
+                        if (item.Currency_Code__c == "USD") 1 
+                        else conversionRates[item.Currency_Code__c]
+                    )
+                ) * 
+                (
+                    if (targetCurrency == "USD") 1 
+                    else conversionRates[targetCurrency]
+                )
+            ) as String {format: "#.##"},
+            Converted_Currency__c: targetCurrency
+        }]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<ee:transform doc:name="Response Payload" doc:id="6de60405-0f11-4c5f-9a2a-73c407ce2262" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json skipNullOn="everywhere"
+
+---
+payload map {
+    "description": $.Description,
+    "productCode": $.ProductCode ,
+    "externalId": $.ExternalId,
+    "id": $.Id,
+    "type": $.'type',
+    "name": $.Name,
+    "currencyCode": $.Currency_Code__c,
+    "productPrice": $.Product_Price__c,
+    "convertedPrice": $.Converted_Price__c,
+    "convertedCurrency": $.Converted_Currency__c
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Transaction End" doc:id="4ca0d5cd-fcb0-41d0-ba94-a552f2dcffac" message="Product Inventory with converted Price=#[payload]" />
+		<error-handler ref="eapi-error-handler" />
+		
+	
+
+
+</flow>
+	<sub-flow name="invoke-currency-coversion-api-sub-flow" doc:id="d3806c1e-8308-4741-88e4-30753fea2fd4" >
+		<until-successful maxRetries="${secure::api.retries}" doc:name="Until Successful" doc:id="b0d24023-ba67-4aca-9d11-68da3b75fbe1" millisBetweenRetries="${secure::api.frequency}">
+			<http:request method="GET" doc:name="Invoke Currency Conversion" doc:id="f6957530-8a7f-46cb-a3bb-0ff8d22c4f56" config-ref="HTTP_Request_configuration" path="${secure::api.path}" sendBodyMode="ALWAYS" >
+				<error-mapping sourceType="HTTP:CONNECTIVITY" targetType="EXT:CANT_INVOKE_BACKEND" />
+				<error-mapping sourceType="HTTP:INTERNAL_SERVER_ERROR" targetType="EXT:CANT_INVOKE_BACKEND" />
+				<error-mapping sourceType="HTTP:RETRY_EXHAUSTED" targetType="EXT:CANT_INVOKE_BACKEND" />
+				<error-mapping sourceType="HTTP:SERVICE_UNAVAILABLE" targetType="EXT:CANT_INVOKE_BACKEND" />
+				<error-mapping sourceType="HTTP:TIMEOUT" targetType="EXT:CANT_INVOKE_BACKEND" />
+			</http:request>
+			
+		</until-successful>
+	</sub-flow>
+	
+	
+</mule>

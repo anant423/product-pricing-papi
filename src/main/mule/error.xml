@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="eapi-error-handler" doc:id="389ba3ef-50b6-4c8f-9056-25108de0b73e" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="6a0d9e6a-1ed4-46f9-9110-4cc5e1420fa8" type="EXT:CANT_INVOKE_BACKEND" when='#[(error.errorType.namespace ++ ":" ++ error.errorType.identifier)=="HTTP:RETRY_EXHAUSTED"]'>
+			<logger level="ERROR" doc:name="Log Error" doc:id="647089fb-71d4-4441-982c-506de6084b7a" message='Error=#[error.description]'/>
+			<ee:transform doc:name="Error Payload" doc:id="6685b662-d1e0-4e5e-8cd1-cddff5c87ffa" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode":500,
+	"error": error.description
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<raise-error doc:name="EXT:RETRY_EXHAUSTED" doc:id="80c3ecba-1d9a-4ea8-9eff-3925ef5ca438" type="EXT:RETRY_EXHAUSTED" description='#[error.description]'/>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="90fe0d72-4306-4250-b192-4a2e0ca9571e" type="EXT:INVALID_DATA">
+			<logger level="ERROR" doc:name="Log Error" doc:id="f1a2a74c-86ba-4f4e-90f4-a0d5ad51c450" message='Error=#[error.description]' />
+			<ee:transform doc:name="Error Payload" doc:id="1c03cd4d-7d48-48b3-97d9-7f17854baeca" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode":400,
+	"error": error.description
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<raise-error doc:name="EXT:INVALID_DATA" doc:id="fa9c4cc2-e3ce-44b2-ba37-369f16f9965a" type="EXT:INVALID_DATA" description='#[error.description]' />
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a9b1fe63-3bba-41c5-9559-00c750b8c342" type="EXT:CANT_CREATE_PRODUCT, EXT:CANT_DELETE_PRODUCT, EXT:CANT_UPDATE_PRODUCT, EXT:CANT_RETRIEVE_PRODUCT, EXT:CANT_INVOKE_BACKEND">
+			<logger level="ERROR" doc:name="Log Error" doc:id="5481942c-6ff3-4300-bf20-3575621383ea" message='Error=#[error.description]' />
+			<ee:transform doc:name="Error Payload" doc:id="68993b4b-120c-4944-ae94-b0bd409e6db7">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode": error.statusCode,
+	"error": error.description
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<raise-error doc:name="EXT:ANY" doc:id="cfb2ab5f-fac0-422b-9be2-10b02195ae2a" type="EXT:ANY" description='#[error.description]' />
+		</on-error-propagate>
+	</error-handler>
+</mule>

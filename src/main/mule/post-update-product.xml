@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="product-pricing-papi-update-flow" doc:id="ad746c83-1b6c-49b6-939d-1e2b1d11a47b" >
+		<logger level="INFO" doc:name="Transaction Start" doc:id="fa35a1c6-5a6a-422f-916a-521ddf0532c7" message="Request received for updating product"/>
+		<validation:is-true doc:name="EXT:INVALID_DATA" doc:id="6f78a458-9fa6-4e3b-9734-1fe9d53961ec" expression="#[isEmpty(payload.productCode) == true]" message="#[&quot;Can't update Product Code&quot;]">
+			<error-mapping targetType="EXT:INVALID_DATA" />
+		</validation:is-true>
+		<ee:transform doc:name="Request Payload" doc:id="bdd6b0d3-795e-4b30-8a3b-1d84e7b07baf" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java skipNullOn="everywhere"
+---
+payload map {
+  "Id": $.id,
+  "ExternalId": $.externalId,
+  "Name": $.name,
+  "Description": $.description,
+  "Currency_Code__c": $.currencyCode,
+  "Product_Price__c": $.productPrice
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:update type="Product2" doc:name="Salesforce Update" doc:id="20ae14c3-90ea-4635-a861-0a20ddac070b" config-ref="Salesforce_Config">
+			<error-mapping sourceType="SALESFORCE:CONNECTIVITY" targetType="EXT:CANT_UPDATE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:UNAVAILABLE" targetType="EXT:CANT_UPDATE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:TIMEOUT" targetType="EXT:CANT_UPDATE_PRODUCT" />
+		</salesforce:update>
+		<ee:transform doc:name="Response Payload" doc:id="a4ebbb20-cb02-406a-abc9-f966dd88e73f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<validation:is-true doc:name="EXT:INVALID_DATA" doc:id="3aacd5bd-93b6-4b67-abd5-4e1dc94b76df" expression="#[payload.successful == true]" message='#[(payload.items filter ((item1, index) -&gt; item1.successful == false )) map ((item2, index) -&gt; item2.message ) joinBy  " "  default ""]'>
+			<error-mapping targetType="EXT:INVALID_DATA" />
+		</validation:is-true>
+		<ee:transform doc:name="Response Payload" doc:id="2b9fd89d-9b11-4ede-8c55-df85e5d5dff4">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "results" : 
+  {
+	"status":"Records updated successfully!!"
+  }
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Transaction End" doc:id="06397c3f-d5f8-4ad5-9841-eb6f5c5675d0" message="#[payload]" />
+		<error-handler ref="eapi-error-handler" />
+	
+</flow>
+	</mule>

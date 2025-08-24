@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="product-pricing-papi-delete-flow" doc:id="270193bc-4de0-435b-aca8-0585250c67eb" >
+		<logger level="INFO" doc:name="Transaction Start" doc:id="fef61110-eb26-4d1a-9f0a-ea8b914eeb19" message="Request received for deleting product"/>
+		<ee:transform doc:name="Request Payload" doc:id="72b73d45-8af3-491a-8942-600497d32238" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+payload map {
+	Id: $.id
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:delete doc:name="Salesforce Delete" doc:id="32ce26b5-cdbe-4806-9482-e509cbe04184" config-ref="Salesforce_Config">
+			<error-mapping sourceType="SALESFORCE:CONNECTIVITY" targetType="EXT:CANT_DELETE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:TIMEOUT" targetType="EXT:CANT_DELETE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:UNAVAILABLE" targetType="EXT:CANT_DELETE_PRODUCT" />
+			<salesforce:ids ><![CDATA[#[payload.Id]]]></salesforce:ids>
+		</salesforce:delete>
+		<ee:transform doc:name="Response Payload" doc:id="657ea931-d455-4146-bfdd-22d2fb3e7d81">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<validation:is-true doc:name="EXT:INVALID_DATA" doc:id="062955d8-2e84-48ec-8b33-4122e53a6180" expression="#[payload.successful == true]" message='#[(payload.items filter ((item1, index) -&gt; item1.successful == false )) map ((item2, index) -&gt; item2.message ) joinBy  " "  default ""]'>
+			<error-mapping targetType="EXT:INVALID_DATA" />
+		</validation:is-true>
+		<ee:transform doc:name="Response Payload" doc:id="cb9a1bbd-8424-4450-996e-ca4774244fff" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "results" : 
+  {
+	"status":"Records deleted successfully!!"
+  }
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Transaction End" doc:id="93e8a548-a2a5-4e88-b12c-9e2b28e76cac" message="#[payload]" />
+		<error-handler ref="eapi-error-handler" />
+	
+
+</flow>
+	
+	</mule>

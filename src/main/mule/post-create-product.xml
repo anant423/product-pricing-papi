@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="product-pricing-papi-create-flow" doc:id="16a8b25d-bbae-4468-a787-d817304e449a" >
+		<logger level="INFO" doc:name="Transaction Start" doc:id="b3334aac-b856-4701-8dd9-af179ad58157" message="Request received for creating product"/>
+		<ee:transform doc:name="Request Payload" doc:id="237ca771-25cd-4acd-8dca-5fde9cd28d30" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+payload map {
+  "ExternalId": $.externalId,
+  "Name": $.name,
+  "ProductCode": $.productCode,
+  "Description": $.description,
+  "Currency_Code__c": $.currencyCode,
+  "Product_Price__c": $.productPrice
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:create doc:name="Salesforce Create" doc:id="77fab163-87f4-4acf-a670-643650cb9292" config-ref="Salesforce_Config" type="Product2">
+			<error-mapping sourceType="SALESFORCE:CONNECTIVITY" targetType="EXT:CANT_CREATE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:TIMEOUT" targetType="EXT:CANT_CREATE_PRODUCT" />
+			<error-mapping sourceType="SALESFORCE:UNAVAILABLE" targetType="EXT:CANT_CREATE_PRODUCT" />
+		</salesforce:create>
+		<ee:transform doc:name="Response Payload" doc:id="699ad68b-66a5-4e9f-9372-6e93cb3bd7fe" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<validation:is-true doc:name="EXT:INVALID_DATA" doc:id="507008ae-b81f-4037-a234-5e9f8b062601" expression="#[payload.successful == true]" message='#[(payload.items filter ((item1, index) -&gt; item1.successful == false )) map ((item2, index) -&gt; item2.message ) joinBy  " "  default ""]'>
+			<error-mapping targetType="EXT:INVALID_DATA" />
+		</validation:is-true>
+		<ee:transform doc:name="Response Payload" doc:id="2d133832-4d01-4ea4-8046-1ba758e67396" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "results" : 
+  {
+	"status":"Records created successfully!!"
+  }
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Transaction End" doc:id="f293cd71-c8cd-4cec-84d9-00d94ec1f8a9" message="#[payload]" />
+		<error-handler ref="eapi-error-handler" />
+	
+
+</flow>
+
+
+	
+	</mule>
