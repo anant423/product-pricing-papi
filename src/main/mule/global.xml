@@ -1,28 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
 	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:http="http://www.mulesoft.org/schema/mule/http"
 	xmlns="http://www.mulesoft.org/schema/mule/core"
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd 
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
 http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
-	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="75190c1d-d7cf-4caa-a4c0-560d2d6e6d7f" >
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="b4f02b7f-8db4-43c2-82c4-64ac62783fd9" >
 		<salesforce:basic-connection username="${secure::sf.username}" password="${secure::sf.password}" securityToken="${secure::sf.token}" url="${secure::sf.url}"/>
 	</salesforce:sfdc-config>
-	<http:request-config name="HTTP_Request_configuration" doc:name="HTTP Request configuration" doc:id="fce12e85-fc89-408f-8fd9-16a3edb46d2e" >
+	<http:request-config name="HTTPS_Request_configuration" doc:name="HTTP Request configuration" doc:id="c933cf9b-e39c-4cd5-a4c9-7eaad789c331" responseTimeout="${secure::api.timeout}">
 		<http:request-connection protocol="HTTPS" host="${secure::api.host}" >
 			<reconnection >
 				<reconnect frequency="${secure::api.frequency}" count="${secure::api.retries}" />
 			</reconnection>
 		</http:request-connection>
 	</http:request-config>
-	<global-property doc:name="Global Property" doc:id="6547311b-d209-48ee-aafa-f30e31aa9117" name="env" value="dev" />
-	<global-property doc:name="Global Property" doc:id="0d02d259-5bf5-4fc1-9408-87a052be92c9" name="encrypt.key" value="ANANT12345678" />
-	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="d7229cb1-d4a0-4ef3-aab3-45f73552cd87" file="config-${env}-secure-properties.yaml" key="${encrypt.key}" >
+	<global-property doc:name="Global Property" doc:id="27fe9f84-410c-482f-94e9-482ada74dde9" name="env" value="dev" />
+	<global-property doc:name="Global Property" doc:id="2b53a3a8-ee2d-4645-acb1-9bdebae67ae9" name="encrypt.key" value="ANANT12345678" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="89ef02b7-111f-4727-9682-77d9492db4cb" file="config-${env}-secure-properties.yaml" key="${encrypt.key}" >
 		<secure-properties:encrypt algorithm="Blowfish" />
 	</secure-properties:config>
-
+	<http:listener-config name="api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config name="api-config" api="api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+	<api-gateway:autodiscovery apiId="${secure::api.id}" flowRef="api-main" doc:name="API Autodiscovery" ignoreBasePath="true"/>
 	
 	
 	</mule>

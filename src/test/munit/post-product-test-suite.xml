@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="post-create-product-test-suite.xml" />
+	<munit:test name="post-create-product-test-suite-product-pricing-papi-create-flow" doc:id="0c09fc8f-1de5-4a03-abe0-32a4aa98b3b3" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="93a4b4e6-fdbc-4277-b1d8-6155fbc062ab" processor="salesforce:create">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Salesforce Create" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="d9850f73-2f9f-4569-9f7d-24ffb7c4795c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/salesforceResponse.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="1d44efa0-bd55-46be-9de7-2332f2f4609e" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://payloads/createPayload.json','application/json')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-create-flow" doc:id="63f4413c-33af-4c1e-bb1c-a0d104fd079d" name="product-pricing-papi-create-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="e09911b6-9519-4fff-beeb-5acdb7454b52" is="#[MunitTools::notNullValue()]" expression="#[payload]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="post-delete-product-test-suite-product-pricing-papi-delete-flow" doc:id="157a7749-8e9e-442e-8c0a-b0edce13e10b" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="2d1e846c-58f2-41e4-96bb-91d93abea82f" processor="salesforce:delete">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Salesforce Delete" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="656fd2ab-5829-4e08-ad82-b11fdec5ca46" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/salesforceResponse.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="662e06af-39d9-4511-b342-ae47629017a7" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://payloads/deletePayload.json','application/json')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-delete-flow" doc:id="677ff3b5-9cd9-4442-9221-89de9ba2211b" name="product-pricing-papi-delete-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="e039f0fb-6ca1-495e-b750-ac5ac42ef194" expression="#[payload]" is="#[MunitTools::notNullValue()]"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="post-create-update-test-suite-product-pricing-papi-update-flow" doc:id="3d07012d-de5c-4348-ad4b-083b2d01bb9c" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="43df932c-e48f-497e-b8a6-d67a03bb7b85" processor="salesforce:update">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Salesforce Update" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="df201081-78f0-430b-920d-6958f15e6e40" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/salesforceResponse.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="703d5e59-1e10-4915-aeab-e1113bac366d" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://payloads/updatePayload.json','application/json')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-update-flow" doc:id="b6f0ee2d-9d01-4a56-a17b-86885b32295c" name="product-pricing-papi-update-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="13888829-7526-49d7-a848-e1fd710bb037" expression="#[payload]" is="#[MunitTools::notNullValue()]"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="post-retrieve-product-test-suite-product-pricing-papi-retrieve-flow" doc:id="bba9b6bc-e7ca-4ac7-bc57-7c06c52671b1" description="Test">
+		<munit:behavior>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="2d0d2d5d-ae8b-4fa6-a21e-22c1d3560feb" processor="http:request">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Invoke Currency Conversion" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="53a6d94b-61ef-4a2f-a753-943359bdede8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/currencyConversionPayload.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="a7a8b497-89ac-44ac-bbca-a1e059064e4e" processor="salesforce:query">
+				<munit-tools:with-attributes>
+					<munit-tools:with-attribute whereValue="Salesforce Query" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="23253df0-2c38-468c-a986-1e3e94faa447" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/responsePayload.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution>
+			<munit:set-event doc:name="Set Event" doc:id="6b627b5c-5296-4d45-a683-0c2ccf4280ae">
+				<munit:attributes value='#[{&#10;	"queryParams": &#10;	{&#10;	"currencyCode": "USD"&#10;	}&#10;}]' mediaType="application/java" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-retrieve-flow" doc:id="9512b2e1-12d0-4782-b630-7d99403cca85" name="product-pricing-papi-retrieve-flow" />
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="dea8317d-dd0e-40bd-9655-e72484e7ef5b" expression="#[payload]" is="#[MunitTools::notNullValue()]"/>
+		</munit:validation>
+	
+</munit:test>
+<munit:test name="post-product-test-suite-error-ext-retry-exhausted" doc:id="b60f0963-9d0b-45c1-8fa9-a19022a8e8aa" description="Test" expectedErrorType="EXT:RETRY_EXHAUSTED">
+		<munit:behavior>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="51e2a82b-51e6-40f4-a37d-2a6703c544a2" processor="http:request" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Invoke Currency Conversion" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="53a6d94b-61ef-4a2f-a753-943359bdede8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:CANT_INVOKE_BACKEND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="f57e3f47-c81a-41c7-86a2-4ee1bab4bb48" >
+				<munit:attributes value='#[{&#10;	"queryParams": &#10;	{&#10;	"currencyCode": "USD"&#10;	}&#10;}]' mediaType="application/java" />
+
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-retrieve-flow" doc:id="847ad6e9-da07-4b31-a9f2-c38e3dc57e5b" name="product-pricing-papi-retrieve-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="accf433b-d974-4773-b85b-ddd441b2c5d1" is="#[MunitTools::notNullValue()]" expression="#[payload]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="post-product-test-suite-error-ext-invalid-data" doc:id="d794d39a-17f7-4fd9-bbc2-2b080635822c" description="Test" expectedErrorType="EXT:INVALID_DATA">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="df65ef4f-912e-4247-bc50-e07fa5e339e6" processor="salesforce:create">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Salesforce Create" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="d9850f73-2f9f-4569-9f7d-24ffb7c4795c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/json --- readUrl('classpath://payloads/responsePayload.json','application/json')]" mediaType="application/json" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="a20061d9-5c1d-4464-bea3-de53f3520068" processor="validation:is-true">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="EXT:INVALID_DATA" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="56e9b6d8-e721-4f78-964b-48dd91e7e8ca" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:INVALID_DATA" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		
+</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="1d0b4f88-9382-416b-9ef6-d2b76dd96dff" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://payloads/createPayload.json','application/json')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-create-flow" doc:id="bfc04340-4569-459d-8a88-8aa84b085976" name="product-pricing-papi-create-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="af539361-c017-4025-98d2-857e7aa770b7" is="#[MunitTools::notNullValue()]" expression="#[payload]"/>
+		</munit:validation>
+	</munit:test>
+	<munit:test name="post-product-test-suite-error-ext-any" doc:id="fc73f80f-8fc7-4322-a963-c15d749a5ef3" description="Test" expectedErrorType="EXT:ANY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="7c9d32b5-8306-43ff-ac2f-5ab7a5a0a053" processor="salesforce:create">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Salesforce Create" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="d9850f73-2f9f-4569-9f7d-24ffb7c4795c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:CANT_CREATE_PRODUCT" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="2e44b813-c4ea-4613-b34a-4b83a60b1e0b" >
+				<munit:payload value="#[output application/json --- readUrl('classpath://payloads/createPayload.json','application/json')]" mediaType="application/json" />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to product-pricing-papi-create-flow" doc:id="31abc17f-1b2e-4349-8f0a-075e5f7f96d1" name="product-pricing-papi-create-flow"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-that doc:name="Assert that" doc:id="da3c437b-46cd-4724-b433-0a1f0fb5f6fb" is="#[MunitTools::notNullValue()]" expression="#[payload]"/>
+		</munit:validation>
+	</munit:test>
+
+
+</mule>

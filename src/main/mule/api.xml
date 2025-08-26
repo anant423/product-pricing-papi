@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
-    <http:listener-config name="api-httpListenerConfig">
-        <http:listener-connection host="0.0.0.0" port="8081" />
-    </http:listener-config>
-    <apikit:config name="api-config" api="api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
     <flow name="api-main">
         <http:listener config-ref="api-httpListenerConfig" path="/api/*">
             <http:response statusCode="#[vars.httpStatus default 200]">
@@ -22,10 +18,13 @@
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Bad request"}]]></ee:set-payload>
+{
+  "statusCode": 400,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
@@ -35,10 +34,13 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Resource not found"}]]></ee:set-payload>
+{
+  "statusCode": 404,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[404]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
@@ -48,10 +50,13 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Method not allowed"}]]></ee:set-payload>
+{
+  "statusCode": 405,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[405]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
@@ -61,10 +66,13 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Not acceptable"}]]></ee:set-payload>
+{
+  "statusCode": 406,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[406]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
@@ -74,10 +82,13 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Unsupported media type"}]]></ee:set-payload>
+{
+  "statusCode": 415,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[415]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
@@ -87,13 +98,68 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Not Implemented"}]]></ee:set-payload>
+{
+  "statusCode": 501,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[501]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="d4031189-92e0-4a6f-9481-6203d7b65bb3" when='#[(error.errorType.namespace ++ ":" ++ error.errorType.identifier)=="EXT:RETRY_EXHAUSTED"]'>
+				<ee:transform doc:name="EXT:RETRY_EXHAUSTED" doc:id="816bc709-6a24-4018-94af-f7dcb7d5395f" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode":500,
+	"error": error.description
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="053d3893-0991-455b-b197-eb4ee60230d8" when='#[(error.errorType.namespace ++ ":" ++ error.errorType.identifier)=="EXT:INVALID_DATA"]'>
+				<ee:transform doc:name="EXT:INVALID_DATA" doc:id="dfb20406-1042-4b0c-983d-ea2195ada219" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode":400,
+	"error": error.description
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="d4c1f8ec-d170-471d-afb0-c0a15e610446" when='#[(error.errorType.namespace ++ ":" ++ error.errorType.identifier)=="EXT:ANY"]'>
+				<ee:transform doc:name="EXT:ANY" doc:id="285f0ea4-3700-47b2-bbe0-441885568b83" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"statusCode": 500,
+	"error": error.description
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="4b8a7f72-1c39-4f96-9fae-903ece4ae99e">
+				<ee:transform doc:name="APIKIT:ANY" doc:id="3e293678-877e-4bf5-a3a2-f272ef41af45">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "statusCode": 500,
+  "error": error.description
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
         </error-handler>
     </flow>
     <flow name="api-console">
@@ -114,25 +180,28 @@ output application/json
                         <ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
-{message: "Resource not found"}]]></ee:set-payload>
+{
+  "statusCode": 404,
+  "error": error.description
+}]]></ee:set-payload>
                     </ee:message>
                     <ee:variables>
-                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                        <ee:set-variable variableName="httpStatus"><![CDATA[404]]></ee:set-variable>
                     </ee:variables>
                 </ee:transform>
             </on-error-propagate>
         </error-handler>
     </flow>
     <flow name="delete:\product\delete:application\json:api-config">
-		<flow-ref doc:name="product-pricing-papi-delete-flow" doc:id="88ca727a-8808-487c-92e3-38c0f5b40859" name="product-pricing-papi-delete-flow"/>
+		<flow-ref doc:name="product-pricing-papi-delete-flow" doc:id="375428ca-f694-4ce0-970e-25c051c92624" name="product-pricing-papi-delete-flow"/>
     </flow>
     <flow name="patch:\product\update:application\json:api-config">
-		<flow-ref doc:name="product-pricing-papi-update-flow" doc:id="a498e477-4a6c-4c29-916a-4cd2ee57c260" name="product-pricing-papi-update-flow"/>
+		<flow-ref doc:name="product-pricing-papi-update-flow" doc:id="7e464aa0-383b-48fe-b78e-997bc1edec4c" name="product-pricing-papi-update-flow"/>
     </flow>
     <flow name="get:\product\retrieve:api-config">
-		<flow-ref doc:name="product-pricing-papi-retrieve-flow" doc:id="3c92887c-759b-42f8-b01f-0ed1da741c7f" name="product-pricing-papi-retrieve-flow"/>
+		<flow-ref doc:name="product-pricing-papi-retrieve-flow" doc:id="39224e13-c8a3-4db6-bfd9-709fcbfd5daa" name="product-pricing-papi-retrieve-flow"/>
     </flow>
     <flow name="post:\product\create:application\json:api-config">
-		<flow-ref doc:name="product-pricing-papi-create-flow" doc:id="f08fd995-ed9a-4429-ad40-7997bae6e87b" name="product-pricing-papi-create-flow"/>
+		<flow-ref doc:name="product-pricing-papi-create-flow" doc:id="d37a9fbc-f71a-4d05-b619-be740aaacab8" name="product-pricing-papi-create-flow"/>
     </flow>
 </mule>

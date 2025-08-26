@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_b809f098_725f_491a_a894_2db90cdb9d7b_Output_Payload = {| results: {| status: String |} |}
+

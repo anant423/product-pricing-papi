@@ -1,0 +1,12 @@
+[
+  {
+    "Description": "This is Muscle Blaze Protein",
+    "ProductCode": "MB123",
+    "ExternalId": "123",
+    "Id": null,
+    "type": "Product2",
+    "Name": "Muscle Blaze",
+    "Currency_Code__c": "EUR",
+    "Product_Price__c": "123.0"
+  }
+]

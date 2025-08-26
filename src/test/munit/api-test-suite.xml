@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="api-test-suite.xml" />
+	<munit:test name="api-test-suite-api-main" doc:id="513f3b53-1f61-4bfc-a22d-ce4dd3aa4233" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="bf874f4e-cd2b-4a3a-a33c-61b518df4a50" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="1d894ba5-f91f-4f04-98be-300e1541ac19" name="api-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-apikit-bad-request" doc:id="fd4b50fb-9094-42df-9f10-b57b0533b3a5" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e03db04d-ddb5-4848-a2c4-c9347d1f81b5" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="65d38ae7-2cdb-4e21-8ef4-e2890dde45af" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="23223675-2cb9-4d45-9fce-54ec9a1799f2" actual="#[payload.statusCode]" expected="400"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-not-found" doc:id="37c28d58-86cb-4160-8f5b-948c07f34acb" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="bcd51c13-9b3c-463e-932c-5ff5f8a41414" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="b91b1326-5c53-479f-9fdc-4bba34594224" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="2c8d86b1-657b-4ed1-8a8c-bf31c0395edb" actual="#[payload.statusCode]" expected="404"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-method-not-allowed" doc:id="c6e116d0-a661-42cf-ab8a-83ea67060c99" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="f81d0230-e55b-4e8b-912e-e15a11d09769" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="8210642c-435a-4e4e-b087-d1bd59058ce6" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="b55a12b1-da8d-44c0-84c3-ba92de3c5b63" actual="#[payload.statusCode]" expected="405"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-not-acceptable" doc:id="42729c88-89e9-495d-bb97-0c244808488a" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="0d90b063-9780-4bad-90cb-6d51a81fc9bb" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="52ea9380-34e1-4ac1-8778-e35ba273f59a" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="886d4fe2-6f96-4b91-9409-8670408c7370" actual="#[payload.statusCode]" expected="406"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-unsupported-media-type" doc:id="3c4f74d5-3dba-4480-8ef2-0508839e1005" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ce783138-d425-424e-9f92-6703f3b1c8e9" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="5a646c66-223a-4c81-a509-fc4b1deefc9a" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="33e337c7-fe5b-4583-bb0b-d9a6ccf86f8a" actual="#[payload.statusCode]" expected="415"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-not-implemented" doc:id="8664d822-d54b-413c-9c9a-302b7f320712" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="fab9f20d-ee28-450a-a2d2-f246144ce4c9" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="25930764-1c2b-4375-ac1e-896231fbcce0" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="55f1baf7-3168-4cd6-866b-b6470043d745" actual="#[payload.statusCode]" expected="501"/>
+		</munit:validation>
+	
+</munit:test>
+<munit:test name="api-test-suite-apikit-ext-retry-exhausted" doc:id="46a505a8-5df0-4356-b0d1-0c524f3352b1" description="Test" expectedErrorType="EXT:RETRY_EXHAUSTED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e3241caf-9060-4757-b69c-5039caf50bf5" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:RETRY_EXHAUSTED" />
+				</munit-tools:then-return>
+			
+
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="f8bce38c-a736-4dbb-9175-9cccbc312f5b" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="78e2d4e8-96ab-44ba-9037-20fdbd0fee30" actual="#[payload.statusCode]" expected="501"/>
+		</munit:validation>
+	
+</munit:test>
+<munit:test name="api-test-suite-apikit-ext-invalid-data" doc:id="23d49d0b-afc4-43ff-a4f9-4965cdfb739b" description="Test" expectedErrorType="EXT:INVALID_DATA">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="f7b76b92-9303-43ab-aad0-8d747e18e9c9" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:INVALID_DATA" />
+				</munit-tools:then-return>
+			
+
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="7489b5b0-9896-4425-874f-ddd4472e6116" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="67749a4b-5280-46f4-b258-cab96f31bba5" actual="#[payload.statusCode]" expected="501"/>
+		</munit:validation>
+	
+</munit:test>
+<munit:test name="api-test-suite-apikit-ext-any" doc:id="b13defb3-3b3a-49bd-b392-ddd63b0da2ec" description="Test" expectedErrorType="EXT:ANY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e2a18cc7-5864-40c5-a8f0-77d4983a26dd" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EXT:ANY" />
+				</munit-tools:then-return>
+			
+
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="78f97ca5-a774-465c-9a8e-c680198bbc8a" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="e43c62a5-bc6e-4e6c-91b8-c30b456526c4" actual="#[payload.statusCode]" expected="501"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-apikit-any" doc:id="922c725b-2f2c-473d-b06e-db8563bbb1ba" description="Test" expectedErrorType="ANY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="bde5450c-850f-429c-abe4-09fb3ebbfa52" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="ANY" />
+				</munit-tools:then-return>
+			
+</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-main" doc:id="5f40dae8-5167-4c71-abf8-fc74c318c4d5" name="api-main"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="4c3ff0db-f079-4680-9f42-7a3d5fb6a6cf" actual="#[payload.statusCode]" expected="500"/>
+		</munit:validation>
+	
+</munit:test>
+	<munit:test name="api-test-suite-delete:\product\delete:application\json:api-configTest" doc:id="25be5bbb-194e-46d5-b2e2-3cc4a63f81f6" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="af9efce4-ebd2-48c9-959b-254fb28e11a8" processor="flow-ref">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-papi-delete-flow" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="375428ca-f694-4ce0-970e-25c051c92624" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to delete:\product\delete:application\json:api-config" doc:id="f96660a7-9625-476c-b93d-c780d9967508" name="delete:\product\delete:application\json:api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-patch:\product\update:application\json:api-configTest" doc:id="f9fe0670-e0b3-4300-935e-c78773407956" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="b1d236dd-e708-45f1-9d76-a2750b7092f2" processor="flow-ref">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-papi-update-flow" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="7e464aa0-383b-48fe-b78e-997bc1edec4c" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patch:\product\update:application\json:api-config" doc:id="2fef91bc-32e4-404a-a8dc-4e0fce634c05" name="patch:\product\update:application\json:api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-get:\product\retrieve:api-configTest" doc:id="5c1801d2-8ba2-4e05-9fef-9ba68b167adc" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3fa39121-ef78-488a-8e42-ee9f3340a1e9" processor="flow-ref">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-papi-retrieve-flow" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="39224e13-c8a3-4db6-bfd9-709fcbfd5daa" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to get:\product\retrieve:api-config" doc:id="5682218e-7490-45d6-a3bf-b553bfe90f58" name="get:\product\retrieve:api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-post:\product\create:application\json:api-configTest" doc:id="248552c8-4d00-42a9-8422-6cad9c334a8b" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="47e73a0b-fb61-4803-8588-3a968366d948" processor="flow-ref">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="product-pricing-papi-create-flow" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="d37a9fbc-f71a-4d05-b619-be740aaacab8" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to post:\product\create:application\json:api-config" doc:id="2533b4bf-5976-4257-bbac-a61dcb108573" name="post:\product\create:application\json:api-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-api-console" doc:id="cea61ce1-6dc6-4f40-bf58-f2f51b112d06" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="7e3d608c-631f-451b-9f19-fec465937dcd" processor="apikit:console">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-console" doc:id="f6119fb1-4014-4d38-9cfa-3ee656f26147" name="api-console"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="api-test-suite-api-console-error" doc:id="c07995b9-1e2d-4a39-81fd-9406f042a43c" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="474c71fb-f2b7-417b-8240-73915e99af05" processor="apikit:console">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to api-console" doc:id="85a39a41-5375-4925-b05b-843869f8151d" name="api-console"/>
+		</munit:execution>
+		<munit:validation >
+			<munit-tools:assert-equals doc:name="Assert equals" doc:id="d7f77c98-fc8c-449a-ad6c-61138f293d5b" actual="#[payload.statusCode]" expected="404"/>
+		</munit:validation>
+	
+</munit:test>
+
+
+</mule>
